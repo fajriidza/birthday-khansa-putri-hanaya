@@ -28,47 +28,6 @@
             min-height: 100vh;
         }
 
-        /* ===== MUSIC PLAYER FLOATING ===== */
-        .music-toggle {
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            width: 55px;
-            height: 55px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #e8618c, #d4447a);
-            border: none;
-            color: #fff;
-            font-size: 24px;
-            cursor: pointer;
-            z-index: 1000;
-            box-shadow: 0 5px 25px rgba(232, 97, 140, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-        }
-
-        .music-toggle:hover {
-            transform: scale(1.1);
-            box-shadow: 0 8px 35px rgba(232, 97, 140, 0.7);
-        }
-
-        .music-toggle.playing {
-            animation: musicPulse 1.5s ease-in-out infinite;
-        }
-
-        @keyframes musicPulse {
-
-            0%,
-            100% {
-                box-shadow: 0 5px 25px rgba(232, 97, 140, 0.5);
-            }
-
-            50% {
-                box-shadow: 0 5px 40px rgba(232, 97, 140, 0.8), 0 0 60px rgba(232, 97, 140, 0.3);
-            }
-        }
 
         /* ===== BACKGROUND EFFECTS ===== */
         .bg-effects {
@@ -1013,10 +972,7 @@
     <!-- Back Button -->
     <a href="index.html" class="back-btn" title="Kembali">←</a>
 
-    <!-- Music Toggle -->
-    <button class="music-toggle" id="musicToggle" onclick="toggleMusic()" title="Play/Pause Music">
-        🎵
-    </button>
+
 
     <!-- Background Music -->
     <audio id="bgMusic" loop autoplay preload="auto">
@@ -1360,51 +1316,36 @@
             }
         }
 
-        // ===== MUSIC CONTROL =====
-        var isPlaying = false;
+        // ===== MUSIC CONTROL (silent autoplay) =====
         var bgMusic = document.getElementById('bgMusic');
-        var musicBtn = document.getElementById('musicToggle');
-        var hasAutoPlayed = false;
+        var musicStarted = false;
 
-        function startMusic() {
-            if (hasAutoPlayed) return;
+        function playMusic() {
+            if (musicStarted) return;
             bgMusic.play().then(function () {
-                hasAutoPlayed = true;
-                isPlaying = true;
-                musicBtn.textContent = '🎶';
-                musicBtn.classList.add('playing');
-                // Remove fallback listeners once playing
-                document.removeEventListener('click', startMusic);
-                document.removeEventListener('touchstart', startMusic);
-                document.removeEventListener('scroll', startMusic);
-            }).catch(function () {
-                // Still blocked, will try again on next interaction
-            });
-        }
-
-        function toggleMusic() {
-            if (isPlaying) {
-                bgMusic.pause();
-                musicBtn.textContent = '🎵';
-                musicBtn.classList.remove('playing');
-                isPlaying = false;
-            } else {
-                bgMusic.play().then(function () {
-                    musicBtn.textContent = '🎶';
-                    musicBtn.classList.add('playing');
-                    isPlaying = true;
-                    hasAutoPlayed = true;
-                }).catch(function () { });
-            }
+                musicStarted = true;
+                // Remove all fallback listeners
+                document.removeEventListener('click', playMusic, true);
+                document.removeEventListener('touchstart', playMusic, true);
+                document.removeEventListener('touchend', playMusic, true);
+                document.removeEventListener('scroll', playMusic, true);
+                document.removeEventListener('keydown', playMusic, true);
+                document.removeEventListener('mousemove', playMusic, true);
+            }).catch(function () { });
         }
 
         function tryAutoplayMusic() {
-            // Try autoplay immediately
-            startMusic();
-            // Fallback: play on first user interaction (scroll, click, touch)
-            document.addEventListener('click', startMusic, { once: false });
-            document.addEventListener('touchstart', startMusic, { once: false });
-            document.addEventListener('scroll', startMusic, { once: false });
+            bgMusic.play().then(function () {
+                musicStarted = true;
+            }).catch(function () {
+                // Autoplay blocked — listen for ANY interaction to start music silently
+                document.addEventListener('click', playMusic, true);
+                document.addEventListener('touchstart', playMusic, true);
+                document.addEventListener('touchend', playMusic, true);
+                document.addEventListener('scroll', playMusic, true);
+                document.addEventListener('keydown', playMusic, true);
+                document.addEventListener('mousemove', playMusic, true);
+            });
         }
 
         // ===== INIT =====
