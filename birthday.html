@@ -953,13 +953,155 @@
                 opacity: 1;
             }
         }
+
+        /* ===== GATE SCREEN ===== */
+        .gate-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0c0015 0%, #1a0a2e 30%, #2d1b4e 60%, #1a0a2e 100%);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .gate-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .gate-envelope {
+            font-size: 70px;
+            margin-bottom: 25px;
+            animation: gentleFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes gentleFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateY(-12px) scale(1.05);
+            }
+        }
+
+        .gate-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 36px;
+            color: #f5b8d4;
+            margin-bottom: 10px;
+            text-shadow: 0 0 25px rgba(245, 184, 212, 0.4);
+        }
+
+        .gate-subtitle {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 40px;
+            line-height: 1.7;
+        }
+
+        .gate-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 18px 45px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #e8618c, #d4447a);
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(232, 97, 140, 0.4);
+            transition: all 0.3s ease;
+            animation: glowBtn 2s ease-in-out infinite;
+        }
+
+        .gate-btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 12px 45px rgba(232, 97, 140, 0.6);
+        }
+
+        .gate-btn:active {
+            transform: translateY(0) scale(1);
+        }
+
+        @keyframes glowBtn {
+
+            0%,
+            100% {
+                box-shadow: 0 8px 30px rgba(232, 97, 140, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 8px 50px rgba(232, 97, 140, 0.7);
+            }
+        }
+
+        .gate-sparkles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .gate-sparkle {
+            position: absolute;
+            font-size: 14px;
+            animation: sparkleFloat linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes sparkleFloat {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.4;
+            }
+
+            90% {
+                opacity: 0.2;
+            }
+
+            100% {
+                transform: translateY(-10vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
     </style>
 </head>
 
 <body>
 
+    <!-- Gate Screen -->
+    <div class="gate-screen" id="gateScreen">
+        <div class="gate-sparkles" id="gateSparkles"></div>
+        <div class="gate-envelope">💌</div>
+        <div class="gate-title">Ada yang Spesial Untukmu</div>
+        <button class="gate-btn" id="gateBtn" onclick="openGate()">
+            💝 Lihat Ucapan
+        </button>
+    </div>
+
     <!-- Page Loader -->
-    <div class="page-loader" id="pageLoader">
+    <div class="page-loader" id="pageLoader" style="display:none;">
         <div class="loader-text">Menyiapkan sesuatu yang spesial...</div>
         <div class="loader-dots">
             <span></span><span></span><span></span>
@@ -1188,14 +1330,41 @@
     </div>
 
     <script>
-        // ===== PAGE LOADER =====
-        window.addEventListener('load', function () {
+        // ===== GATE SCREEN SPARKLES =====
+        (function () {
+            var sparklesContainer = document.getElementById('gateSparkles');
+            var emojis = ['✨', '💕', '🌸', '💫', '💗'];
+            for (var i = 0; i < 15; i++) {
+                var sp = document.createElement('div');
+                sp.className = 'gate-sparkle';
+                sp.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                sp.style.left = Math.random() * 100 + '%';
+                sp.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                sp.style.animationDuration = (Math.random() * 6 + 6) + 's';
+                sp.style.animationDelay = (Math.random() * 5) + 's';
+                sparklesContainer.appendChild(sp);
+            }
+        })();
+
+        // ===== GATE → LOADER → CONTENT FLOW =====
+        function openGate() {
+            // This click is the user gesture that unlocks audio
+            var bgMusic = document.getElementById('bgMusic');
+            bgMusic.play().catch(function () { });
+
+            // Hide gate screen
+            document.getElementById('gateScreen').classList.add('hidden');
+
+            // Show loader
+            var loader = document.getElementById('pageLoader');
+            loader.style.display = 'flex';
+
+            // After 1.5s, hide loader and show content
             setTimeout(function () {
-                document.getElementById('pageLoader').classList.add('hidden');
+                loader.classList.add('hidden');
                 triggerConfetti();
-                tryAutoplayMusic();
             }, 1500);
-        });
+        }
 
         // ===== BACKGROUND PARTICLES =====
         function createParticles() {
@@ -1314,38 +1483,6 @@
                     }, idx * 30);
                 })(i);
             }
-        }
-
-        // ===== MUSIC CONTROL (silent autoplay) =====
-        var bgMusic = document.getElementById('bgMusic');
-        var musicStarted = false;
-
-        function playMusic() {
-            if (musicStarted) return;
-            bgMusic.play().then(function () {
-                musicStarted = true;
-                // Remove all fallback listeners
-                document.removeEventListener('click', playMusic, true);
-                document.removeEventListener('touchstart', playMusic, true);
-                document.removeEventListener('touchend', playMusic, true);
-                document.removeEventListener('scroll', playMusic, true);
-                document.removeEventListener('keydown', playMusic, true);
-                document.removeEventListener('mousemove', playMusic, true);
-            }).catch(function () { });
-        }
-
-        function tryAutoplayMusic() {
-            bgMusic.play().then(function () {
-                musicStarted = true;
-            }).catch(function () {
-                // Autoplay blocked — listen for ANY interaction to start music silently
-                document.addEventListener('click', playMusic, true);
-                document.addEventListener('touchstart', playMusic, true);
-                document.addEventListener('touchend', playMusic, true);
-                document.addEventListener('scroll', playMusic, true);
-                document.addEventListener('keydown', playMusic, true);
-                document.addEventListener('mousemove', playMusic, true);
-            });
         }
 
         // ===== INIT =====
